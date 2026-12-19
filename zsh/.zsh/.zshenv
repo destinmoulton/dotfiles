@@ -1,6 +1,9 @@
 #
 #.zshenv
 
+# Keep PATH entries unique (first occurrence wins)
+typeset -U path PATH
+
 # Added by Unsloth installer
 export PATH="/home/destin/.local/bin:$PATH"
 

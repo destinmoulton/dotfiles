@@ -13,7 +13,7 @@ alias bottles="flatpak run com.usebottles.bottles"
 
 # Make ls more friendly
 # 
-# REPLACED BY exa command (alias in this file)
+# REPLACED BY eza command (alias in this file)
 #
 # alias ls="${aliases[ls]:-ls} -h --group-directories-first"
 # if [ -x "$(command -v dircolors)" ]; then
@@ -58,16 +58,18 @@ alias _='sudo'
 
 alias mkdir="${aliases[mkdir]:-mkdir} -p"
 
-# exa
-# Replace ls with exa
-if ! [ -x "$(command -v exa)" ]; then
-  echo 'Warning: exa is not installed. exa is the ls replacement.' >&2
+# eza
+# Replace ls with eza
+if ! [ -x "$(command -v eza)" ]; then
+  echo 'Warning: eza is not installed. eza is the ls replacement.' >&2
 else
-  # Define the exa command (ls replacement)
+  # Define the eza command (ls replacement)
   #  --group shows the user group
-  EXA_COMMAND="exa --long --group --group-directories-first"
-  alias exa="$EXA_COMMAND"
-  alias ls="$EXA_COMMAND"
+  EZA_COMMAND="eza --long --group --group-directories-first --header --git --icons=auto"
+  alias eza="$EZA_COMMAND"
+
+  # the eza alias can now be used directly in place of ls
+  alias ls="eza"
 fi
 
 # bat

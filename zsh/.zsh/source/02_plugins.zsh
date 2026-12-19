@@ -4,16 +4,12 @@
 # Plugins configuration
 #
 # uses znap for plugins
-# Load fzf for:
-#   - Kill process list completion
-#   - History searching (Ctrl+r)
-#   - File searching (Ctrl+t)
-if [ -f /usr/share/fzf/completion.zsh ]; then
-    source /usr/share/fzf/completion.zsh
-else
-    echo ".zshrc :: 02_plugins.zsh :: Unable to find fzf...\n"
-fi
-
+#
+# LOAD ORDER MATTERS:
+#   1. zsh-autocomplete
+#   2. fzf (wraps the Tab binding, so must follow autocomplete)
+#   3. zsh-autosuggestions
+#   4. zsh-syntax-highlighting (last)
 
 # zap plugin manager
 # https://github.com/zap-zsh/zap
@@ -28,6 +24,21 @@ export ZAP_GIT_PREFIX="git@github.com:"
 # .local/share/zap - but you can move it
 source $ZAPDIR/zap.zsh
 
+# zsh-autocomplete for real time type ahead autocompletion
+# https://github.com/marlonrichert/zsh-autocomplete
+# NOTE: zsh-completions plugin interferes with this plugin!
+plug "marlonrichert/zsh-autocomplete"
+
+# Load fzf for:
+#   - Kill process list completion
+#   - History searching (Ctrl+r)
+#   - File searching (Ctrl+t)
+if [ -f /usr/share/fzf/completion.zsh ]; then
+    source /usr/share/fzf/completion.zsh
+else
+    echo ".zshrc :: 02_plugins.zsh :: Unable to find fzf...\n"
+fi
+
 # Autosuggestions automatically shows suggested commands from history
 #    - Ctrl + Space is the completion command (defined in keybindings)
 plug "zsh-users/zsh-autosuggestions"
@@ -37,9 +48,3 @@ ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=10'
 
 # Syntax highlighting
 plug "zsh-users/zsh-syntax-highlighting"
-
-# zsh-autocomplete for real time type ahead autocompletion
-# https://github.com/marlonrichert/zsh-autocomplete
-# NOTE: zsh-completions plugin interferes with this plugin!
-plug "marlonrichert/zsh-autocomplete"
-

@@ -17,16 +17,6 @@ function cdls {
     builtin cd "${argv[-1]}" && ls "${(@)argv[1,-2]}"
 }
 
-# Show some basic commands as reminders
-function sos {
-    echo "bat - cat replacement"
-    echo "fd - find replacment"
-    echo "dust - disk usage with bar graphs"
-    echo "tldr - show basic command info"
-    echo "rg - grep replacement"
-    echo "z - change directories with history"
-}
-
 
 # get the memory useage for a process
 # https://stackoverflow.com/questions/3853655/in-linux-how-to-tell-how-much-memory-processes-are-using
@@ -35,11 +25,10 @@ mem()
     ps -eo rss,pid,euser,args:100 --sort %mem | grep -v grep | grep -i "$@" | awk '{printf $1/1024 "MB"; $1=""; print }'
 }
 
-# compile zsh and load a new instance
+# Replace the current shell with a fresh one
 reloadzsh()
 {
-    echo "Sourcing the new zsh file...";
-    source ~/.zsh/.zshrc;
+    exec zsh
 }
 
 # Copy file or directory to system clipboard
@@ -59,7 +48,7 @@ copy(){
         [[ -f "$1" ]] || echo "$1 not found."
 
         # If the file exists, copy the contents
-        [[ -f "$1" ]] && wl-copy "$1" && echo "File $1 contents copied to clipboard."
+        [[ -f "$1" ]] && wl-copy < "$1" && echo "File $1 contents copied to clipboard."
     fi
 }
 
@@ -68,6 +57,7 @@ encrypt(){
 
     if [ -d "$filename" ]; then
         echo "$filename is a directory. Cannot encrypt. Tar it or something."
+        return 1
     fi
 
     # get the last extension (ie .gz from .tar.gz)
@@ -79,10 +69,7 @@ encrypt(){
 
     echo "Encrypting $filename to $newfilename"
     
-    cmd="gpg --cipher-algo=AES256 --output=$newfilename -c $filename"
-
-    echo "${cmd}"
-    if eval "$cmd"; then
+    if gpg --cipher-algo=AES256 --output="$newfilename" -c -- "$filename"; then
       echo "Would you like to remove $filename? (y/n)"
       read -r delete
 
@@ -102,9 +89,8 @@ decrypt(){
       # strip gpg from filename
       newfilename="${filename%.*}"
     fi
-    cmd="gpg --cipher-algo=AES256 --output=$newfilename --decrypt $filename"
-    echo "${cmd}"
-    if eval "$cmd"; then
+    echo "Decrypting $filename to $newfilename"
+    if gpg --cipher-algo=AES256 --output="$newfilename" --decrypt -- "$filename"; then
       echo "Would you like to remove $filename? (y/n)"
       read -r delete
 
