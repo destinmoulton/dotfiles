@@ -1,5 +1,5 @@
 #
-# 07_zoxide.zsh
+# 04_functions.zsh
 #
 # Define some custom functions.
 # These are directly accessible on the cli.

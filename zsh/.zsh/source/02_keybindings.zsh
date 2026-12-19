@@ -1,6 +1,6 @@
 
 #
-# 03_keybindings.zsh
+# 02_keybindings.zsh
 # 
 # Define the keybindings.
 #   - Plugin keybindings
@@ -21,8 +21,14 @@ bindkey '^N' down-history
 bindkey '^?' backward-delete-char
 bindkey '^h' backward-delete-char
 
-# ctrl-w removed word backwards
-bindkey '^w' backward-kill-word
+# ctrl-w removes the word backwards, stopping at each / in a path
+function backward-kill-path-part {
+    local WORDCHARS="${WORDCHARS//\//}"
+    zle backward-kill-word
+    zle -f kill # so ctrl-y pastes back everything from repeated ctrl-w
+}
+zle -N backward-kill-path-part
+bindkey '^w' backward-kill-path-part
 
 # zsh/autosuggestions: accept the suggestion
 bindkey '^ ' autosuggest-accept
@@ -54,13 +60,19 @@ key[ShiftTab]="${terminfo[kcbt]}"
 [[ -n "${key[Insert]}"    ]] && bindkey -- "${key[Insert]}"    overwrite-mode
 [[ -n "${key[Backspace]}" ]] && bindkey -- "${key[Backspace]}" backward-delete-char
 [[ -n "${key[Delete]}"    ]] && bindkey -- "${key[Delete]}"    delete-char
-[[ -n "${key[Up]}"        ]] && bindkey -- "${key[Up]}"        up-line-or-history
-[[ -n "${key[Down]}"      ]] && bindkey -- "${key[Down]}"      down-line-or-history
 [[ -n "${key[Left]}"      ]] && bindkey -- "${key[Left]}"      backward-char
 [[ -n "${key[Right]}"     ]] && bindkey -- "${key[Right]}"     forward-char
 [[ -n "${key[PageUp]}"    ]] && bindkey -- "${key[PageUp]}"    beginning-of-buffer-or-history
 [[ -n "${key[PageDown]}"  ]] && bindkey -- "${key[PageDown]}"  end-of-buffer-or-history
 [[ -n "${key[ShiftTab]}"  ]] && bindkey -- "${key[ShiftTab]}"  reverse-menu-complete
+
+
+# up and down keys work smarter 
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+[[ -n "${key[Up]}"        ]] && bindkey -- "${key[Up]}"        up-line-or-beginning-search
+[[ -n "${key[Down]}"      ]] && bindkey -- "${key[Down]}"      down-line-or-beginning-search
 
 # Finally, make sure the terminal is in application mode, when zle is
 # active. Only then are the values from $terminfo valid.

@@ -1,5 +1,5 @@
 
-# 02_plugins.zsh
+# 01_plugins.zsh
 # 
 # Plugins configuration
 #
@@ -10,6 +10,10 @@
 #   2. fzf (wraps the Tab binding, so must follow autocomplete)
 #   3. zsh-autosuggestions
 #   4. zsh-syntax-highlighting (last)
+
+# fix TAB so it works for fzf
+# For instance: 
+bindkey -e
 
 # zap plugin manager
 # https://github.com/zap-zsh/zap
@@ -36,7 +40,7 @@ plug "marlonrichert/zsh-autocomplete"
 if [ -f /usr/share/fzf/completion.zsh ]; then
     source /usr/share/fzf/completion.zsh
 else
-    echo ".zshrc :: 02_plugins.zsh :: Unable to find fzf...\n"
+    echo ".zshrc :: 01_plugins.zsh :: Unable to find fzf...\n"
 fi
 
 # Autosuggestions automatically shows suggested commands from history

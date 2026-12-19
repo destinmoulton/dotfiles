@@ -1,9 +1,9 @@
 
 #
-# 11_history.zsh
+# 05_history.zsh
 #
 # Configure the history
-# History variables are configured in 01_variables.zsh
+# History variables are configured at the bottom of this file
 #
 
 #

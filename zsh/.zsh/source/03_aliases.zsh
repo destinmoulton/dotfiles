@@ -1,6 +1,6 @@
 
 #
-# 04_aliases.zsh
+# 03_aliases.zsh
 #
 # Aliases
 #

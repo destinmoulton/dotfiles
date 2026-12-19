@@ -1,13 +1,15 @@
 
 #
-# 12_directory.zsh
+# 06_directory.zsh
 #
 # Sets directory options and defines directory aliases.
 #
-# Authors:
-#   James Cox <james@imaj.es>
-#   Sorin Ionescu <sorin.ionescu@gmail.com>
 #
+#
+#
+
+# use zoxide instead of regular cd
+eval "$(zoxide init zsh --cmd cd)"
 
 #
 # Options
