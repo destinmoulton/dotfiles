@@ -68,8 +68,36 @@ else
   EZA_COMMAND="eza --long --group --group-directories-first --header --git --icons=auto"
   alias eza="$EZA_COMMAND"
 
-  # the eza alias can now be used directly in place of ls
-  alias ls="eza"
+  # la: include hidden files
+  alias la="eza --all"
+  # lt: compact two-level tree (skips the eza alias, so no long listing)
+  alias lt="command eza --tree --level=2 --group-directories-first --icons=auto"
+fi
+
+# ls: use eza, and show dotfiles when a directory has nothing else in it
+# Keep this below the block above, so that it picks up the eza alias
+if (( $+commands[eza] )); then
+  function ls {
+      local arg dir all=0
+      local -a paths visible
+      for arg in "$@"; do
+          case $arg in
+              --all|--almost-all) all=1 ;;
+              --*) ;;
+              -*[aA]*) all=1 ;;
+              -*) ;;
+              *) paths+=("$arg") ;;
+          esac
+      done
+
+      if (( ! all && $#paths <= 1 )); then
+          dir=${paths[1]:-.}
+          visible=("$dir"/*(N[1]))
+          [[ -d $dir ]] && (( ! $#visible )) && set -- --all "$@"
+      fi
+      eza "$@"
+  }
+  alias ll="ls"
 fi
 
 # bat
