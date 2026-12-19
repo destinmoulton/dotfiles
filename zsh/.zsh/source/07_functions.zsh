@@ -43,16 +43,15 @@ reloadzsh()
 }
 
 # Copy file or directory to system clipboard
-# Note: xclip is aliased in 04_aliases.zsh
 copy(){
-    if ! [ -x "/usr/bin/xclip" ]; then
-        echo "error: xclip not installed"
+    if ! [ -x "/usr/bin/wl-copy" ]; then
+        echo "error: wl-copy not installed"
         return 1
     fi
 
     if [[ $# -eq 0 ]]; then
         # No parameter, so copy the current directory
-        pwd | xclip && echo "Current directory name copied to clipboard."
+        pwd | wl-copy && echo "Current directory name copied to clipboard."
 
     else
 
@@ -60,7 +59,7 @@ copy(){
         [[ -f "$1" ]] || echo "$1 not found."
 
         # If the file exists, copy the contents
-        [[ -f "$1" ]] && xclip "$1" && echo "File $1 contents copied to clipboard."
+        [[ -f "$1" ]] && wl-copy "$1" && echo "File $1 contents copied to clipboard."
     fi
 }
 

@@ -3,14 +3,20 @@
 
 
 # define some environment variables
-exec_always export GBM_BACKEND=nvidia-drm
-exec_always export __GLX_VENDOR_LIBRARY_NAME=nvidia
-exec_always export LIBVA_DRIVER_NAME=nvidia
-exec_always export SWAY_UNSUPPORTED_GPU=true
+#exec_always export GBM_BACKEND=nvidia-drm
+# exec_always export __GLX_VENDOR_LIBRARY_NAME=nvidia
+# exec_always export LIBVA_DRIVER_NAME=nvidia
+# exec_always export SWAY_UNSUPPORTED_GPU=true
 
 # make sure that dbus recognizes the environment
-exec dbus-update-activation-environment
-exec systemctl --user import-environment
+#execdbus-update-activation-environment
+#execsystemctl --user import-environment
+
+include /etc/sway/config.d/*
+
+# override the default swaynag (Sway error reporter)
+# so that it doesn't warn about proprietary drivers
+swaynag_command /home/destin/scripts/swaynag-filter
 
 
 # define variables
@@ -38,31 +44,29 @@ set $mod Mod4
 # text rendering and scalability on retina/hidpi displays (thanks to pango).
 font pango:DejaVu Sans Mono 10
 
+# Set the font for GTK apps
+exec_always gsettings set org.gnome.desktop.interface font-name 'Noto Sans 11'
+
 # Use Mouse+$mod to drag floating windows to their wanted position
 floating_modifier $mod
 
 # start a terminal
-# bindsym $mod+Return exec i3-sensible-terminal
-#bindsym $mod+Return exec terminator
-bindsym $mod+Return exec kitty
+bindsym $mod+Return execkitty
 
 # kill focused window
 bindsym $mod+Shift+q kill
 
 # start dmenu (a program launcher)
-#bindsym $mod+d exec dmenu_run
 bindsym $mod+d exec fuzzel
 
 # Other applications
-#bindsym $mod+Control+w exec emacsclient -nc
 bindsym $mod+e exec doublecmd
 bindsym $mod+Control+c exec google-chrome-stable
 bindsym $mod+Control+f exec firefox
-#bindsym $mod+Control+v exec code
-#bindsym $mod+Control+z exec filezilla
-bindsym Print exec grimshot save area
-bindsym $mod+Print exec spectacle
-#bindsym $mod+Scroll_Lock exec ~/bin/restarti3
+
+# Use the wrapper script sway-interactive-screenshot to use grim/slurp/fuzzel to capture screenshot
+bindsym Print exec grim -g "$(slurp)" - | swappy -f -
+bindsym $mod+Print exec /home/destin/scripts/sway-interactive-screenshot
 
 # Make current window into the scratch pad
 bindsym $mod+Shift+s mark "scratchy"; move scratchpad
@@ -72,13 +76,15 @@ bindsym $mod+s scratchpad show
 bindsym $mod+Shift+x floating disable
 for_window [floating class="Opera"] border pixel 6 
 for_window [floating class="Opera"] resize set 1300 800
-#for_window [floating class="Opera"] move position center
-#for_window [floating con_mark="scratchy"] move position center
 
-# Volume Control
-bindsym XF86AudioRaiseVolume exec amixer -q sset Master 5dB+ unmute #increase sound volume
-bindsym XF86AudioLowerVolume exec amixer -q sset Master 5dB- unmute #decrease sound volume
-bindsym XF86AudioMute exec amixer -q sset Master toggle # mute sound
+for_window [app_id="unsloth-studio"] floating disable
+
+# Increase Volume
+bindsym XF86AudioRaiseVolume exec wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+
+# Decrease volume
+bindsym XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+# Toggle mute
+bindsym XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
 
 # change focus
 bindsym $mod+h focus left
@@ -106,7 +112,7 @@ bindsym $mod+Shift+Right move right
 
 # split in horizontal orientation
 bindsym $mod+Alt+bar split h
-bindsym $mod+Alt+backslash h
+bindsym $mod+Alt+backslash split h
 
 # split in vertical orientation
 bindsym $mod+Alt+minus split v
@@ -163,13 +169,8 @@ bindsym $mod+Shift+equal move container to workspace $wksp12
 
 # reload the configuration file
 bindsym $mod+Shift+c reload
-# restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
-bindsym $mod+Shift+r restart
-# exit i3 (logs you out of your X session)
-bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -b 'Yes, exit i3' 'i3-msg exit'"
 
-# Set the solid background color
-exec --no-startup-id xsetroot -solid "#333333"
+bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway?' -B 'Yes, exit' 'swaymsg exit'
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
@@ -210,11 +211,11 @@ set $lock 		swaylock -e -f -c ffffff
 
 set $mode_system System (l) logout, (s) suspend, (r) reboot, (Shift+s) shutdown, (k) lock
 mode "$mode_system" {
-    bindsym l exec --no-startup-id $wmexit, mode "default"
-    bindsym s exec --no-startup-id $lock && systemctl suspend, mode "default"
-    bindsym r exec --no-startup-id systemctl reboot, mode "default"
-    bindsym k exec --no-startup-id $lock, mode "default"
-    bindsym Shift+s exec --no-startup-id systemctl poweroff, mode "default"
+    bindsym l exec $wmexit, mode "default"
+    bindsym s exec $lock && systemctl suspend, mode "default"
+    bindsym r exec systemctl reboot, mode "default"
+    bindsym k exec $lock, mode "default"
+    bindsym Shift+s exec systemctl poweroff, mode "default"
 
     # back to normal: Enter or Escape
     bindsym Return mode "default"
@@ -273,20 +274,21 @@ for_window [window_role="Preferences"] floating enable
 for_window [class="Mollusk"] floating enable
 
 
+# polkit auth agent for gui apps like gparted
+exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
 
 # Start the dbus message display
-exec --no-startup-id dunst &
-#exec --no-startup-id /usr/bin/python /home/destin/projects/i3-automator/start.py
+exec dunst &
 
 # The network manager applet
-exec --no-startup-id nm-applet &
+exec nm-applet &
 
 # Dropbox
-exec --no-startup-id dropbox &
+# exec dropbox &
 
 # Jetbrains Toolbox
-exec --no-startup-id /home/destin/.local/share/JetBrains/Toolbox/bin/jetbrains-toolbox &
+exec /home/destin/.local/share/JetBrains/Toolbox/bin/jetbrains-toolbox &
 
 # Pulse Audio System Tray icon
-exec --no-startup-id pasystray &
+exec pasystray &
 
