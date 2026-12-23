@@ -98,3 +98,6 @@ export SQLITE_HISTORY=$XDG_CACHE_HOME/sqlite_history
 
 # Added by Toolbox App
 export PATH="$PATH:/home/destin/.local/share/JetBrains/Toolbox/scripts"
+
+# Use NVIDIA egl-wayland2 instead of egl-wayland (kitty froze inside the old library while resizing, 2026-12-23)
+export __EGL_EXTERNAL_PLATFORM_CONFIG_FILENAMES=/usr/share/egl/egl_external_platform.d/09_nvidia_wayland2.json
